@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Canvas Monitoring</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #101827;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 { font-size: 25px; }
+        header p { color: #94a3b8; }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: #374151;
+            font-weight: bold;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            min-width: 0;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+
+        .value {
+            font-size: 23px;
+            font-weight: bold;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .small-value { font-size: 17px; }
+
+        .canvas-card { grid-column: span 2; }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #111827;
+            border: 1px solid #475569;
+            border-radius: 8px;
+        }
+
+        #delayChart {
+            background: #0b1220;
+            margin-top: 12px;
+        }
+
+        .logs {
+            height: 240px;
+            overflow-y: auto;
+            background: #0b1220;
+            padding: 12px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .log {
+            margin-bottom: 10px;
+            color: #86efac;
+            overflow-wrap: anywhere;
+        }
+
+        .green { color: #22c55e; }
+        .red { color: #f87171; }
+        .yellow { color: #facc15; }
+
+        .wide-card { grid-column: span 3; }
+
+        @media (max-width: 800px) {
+            .grid { grid-template-columns: 1fr; }
+            .canvas-card, .wide-card { grid-column: span 1; }
+            header { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Real-Time Canvas Monitoring</h1>
+        <p>Live WebSocket and asynchronous state monitoring</p>
+    </div>
+
+    <div class="status" id="connectionStatus">
+        CONNECTING...
+    </div>
+</header>
+
+<section class="grid">
+
+    <div class="card">
+        <h3>WEBSOCKET CONNECTION</h3>
+        <div class="value" id="wsStatus">Connecting</div>
+    </div>
+
+    <div class="card">
+        <h3>CANVAS STATE</h3>
+        <div class="value" id="canvasStatus">Loading</div>
+    </div>
+
+    <div class="card">
+        <h3>BROWSER MESSAGES RECEIVED</h3>
+        <div class="value" id="messageCount">0</div>
+    </div>
+
+    <div class="card">
+        <h3>TOTAL SERVER MESSAGES</h3>
+        <div class="value" id="serverMessages">0</div>
+    </div>
+
+    <div class="card">
+        <h3>ACTIVE CONNECTIONS</h3>
+        <div class="value" id="activeConnections">0</div>
+    </div>
+
+    <div class="card">
+        <h3>SERVER UPTIME</h3>
+        <div class="value" id="serverUptime">0 sec</div>
+    </div>
+
+    <div class="card canvas-card">
+        <h3>LIVE CANVAS TARGET</h3>
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>TARGET COORDINATES</h3>
+        <div class="value" id="coordinates">300, 200</div>
+
+        <h3>LAST MESSAGE DELAY</h3>
+        <div class="value" id="messageDelay">Waiting</div>
+
+        <h3>LAST SERVER MESSAGE</h3>
+        <div class="value small-value" id="lastMessageTime">Waiting</div>
+
+        <h3>RACE INTERACTION</h3>
+        <div class="value" id="raceStatus">Not tested</div>
+
+        <h3>CIRCUIT BREAKER</h3>
+        <div class="value" id="breakerStatus">Not tested</div>
+    </div>
+
+    <div class="card wide-card">
+        <h3>LIVE MESSAGE ARRIVAL DELAY</h3>
+        <canvas id="delayChart" width="1000" height="220"></canvas>
+    </div>
+
+    <div class="card wide-card">
+        <h3>LIVE EVENT LOG</h3>
+        <div class="logs" id="eventLogs"></div>
+    </div>
+
+</section>
+
+<script src="/static/canvas.js"></script>
+
+</body>
+</html>

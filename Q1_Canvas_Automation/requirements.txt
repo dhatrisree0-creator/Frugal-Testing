@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+websockets
+playwright
+pytest
+numpy

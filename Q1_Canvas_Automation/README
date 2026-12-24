@@ -1,0 +1,105 @@
+# Q1 – Dynamic HTML5 Canvas State Drift & Asynchronous Race Interception
+
+## Project Overview
+
+This project demonstrates automated testing of dynamic HTML5 Canvas behaviour, WebSocket message interception, asynchronous network delays, mathematical state validation, and race-condition interactions.
+
+A custom FastAPI application provides a local Canvas streaming testbed. Playwright automates browser interactions while monitoring changing Canvas coordinates and validating application responses.
+
+## Technologies Used
+
+- Python 3.12
+- FastAPI
+- WebSockets
+- Playwright
+- HTML5 Canvas
+- JavaScript
+- asyncio
+
+## Project Structure
+
+- `app/server.py` – Backend server, WebSocket endpoint, and state validation APIs.
+- `app/static/index.html` – Canvas monitoring interface.
+- `app/static/canvas.js` – Canvas rendering, dynamic target updates, and pixel-state detection.
+- `automation/test_canvas.py` – WebSocket interception, browser automation, race-condition testing, and circuit-breaker protection.
+- `requirements.txt` – Project dependencies.
+- `canvas_test.png` – Canvas screenshot evidence.
+
+## Execution Instructions
+
+### 1. Start the FastAPI server
+
+```powershell
+python -m uvicorn app.server:app --reload
+```
+
+### 2. Run browser automation
+
+Open another terminal in the project directory and execute:
+
+```powershell
+python automation/test_canvas.py
+```
+
+### 3. Open the application
+
+Visit:
+
+`http://127.0.0.1:8000`
+
+## Implementation Highlights
+
+### WebSocket Interception and Jitter
+
+- Intercepts browser WebSocket messages using Playwright.
+- Applies progressively increasing Fibonacci-based delays capped at 8000 ms.
+- Injects a deliberately corrupted mathematical state.
+
+### Canvas Pixel-State Detection
+
+- Uses JavaScript `requestAnimationFrame`.
+- Detects the transition from grey loading state to active green state.
+- Avoids relying on ordinary DOM visibility checks to determine Canvas readiness.
+
+### Race-Condition Interaction
+
+- Calculates target screen coordinates using Canvas dimensions and scaling.
+- Performs Hover → Drag 15 pixels → Click.
+- Checks target stability and recalculates coordinates for subsequent attempts.
+- Validates the interaction timing against the 30–100 ms requirement.
+
+### Circuit-Breaker Protection
+
+- Integrates circuit-breaker protection into the actual mouse interaction attempts.
+- Counts consecutive interaction failures.
+- Opens the breaker after three consecutive failures.
+- Blocks further interactions when the breaker is OPEN.
+- Resets the failure counter after a successful interaction.
+
+### Mathematical State Validation
+
+- Injects the corrupted value `{"balance":1e+7}`.
+- Validates the backend response.
+- Confirms rejection through HTTP 422 and the `INVALID_BALANCE` error code.
+
+## Latest Test Results
+
+| Test | Result |
+|---|---|
+| WebSocket interception | Passed |
+| Delayed message forwarding | Passed |
+| Canvas grey-to-green pixel detection | Passed |
+| Corrupted mathematical state validation | Passed |
+| Structured HTTP 422 exception handling | Passed |
+| Dynamic coordinate recalculation | Passed |
+| Circuit-breaker protection integration | Passed |
+| Race interaction | Passed – 47 ms |
+| Dashboard status synchronisation | Passed |
+
+**Circuit-breaker verification note:** The latest successful execution kept the breaker CLOSED with zero consecutive failures. The OPEN transition after three consecutive actual interaction failures has not yet been demonstrated in that run.
+
+## Notes
+
+This project uses a custom local Canvas streaming testbed for testing WebSocket-based dynamic browser behaviour.
+
+The implementation focuses on asynchronous message handling, pixel-based state detection, dynamic coordinate calculations, race-condition handling, and structured server-side

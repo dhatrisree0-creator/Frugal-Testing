@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shadow DOM Testing</title>
+</head>
+<body>
+
+    <h1>Q3 Shadow DOM Testing</h1>
+
+    <enterprise-portal></enterprise-portal>
+
+    <script>
+        const portal = document.querySelector("enterprise-portal");
+        const root = portal.attachShadow({ mode: "open" });
+
+        root.innerHTML = `
+            <button role="button">
+                Test Target
+            </button>
+        `;
+    </script>
+
+    <script src="shadow_dom.js"></script>
+
+</body>
+</html>

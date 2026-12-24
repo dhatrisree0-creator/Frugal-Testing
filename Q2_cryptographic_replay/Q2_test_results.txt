@@ -1,0 +1,40 @@
+
+========== Q2 CRYPTOGRAPHIC REPLAY TEST ==========
+
+[15:05:13] STEP 1: Creating transaction
+[15:05:13] Transaction ID: ad6281025dea7ca1
+[15:05:13] Challenge nonce: ef8e5f167f6eded24fff8e628d5792d4
+[15:05:13] Server timestamp: 1798018513654
+[15:05:13] Salt sequence: 126af67a088133ca
+[15:05:13] Initial chain seed: 99c5beda75f065148a3df1d7fafe27e959733c418fc0236a6087325f5640e4db
+[15:05:13] Generated HMAC-SHA512: f8cc84e07590f14100b6...
+[15:05:13] Generated SHA-256 chain: 0f5cdee139cf12aea3f3...
+
+STEP 6: Sending authenticated PUT request
+Original PUT status: 200
+Original PUT response: {"message":"Transaction updated successfully","transaction_id":"ad6281025dea7ca1","updated":true,"chain_verified":true,"chain_hash":"0f5cdee139cf12aea3f3dfc43f37e05b35229cbb675bc9828ae1669011de1234"}
+PASS: HMAC authentication verified.
+PASS: SHA-256 hash-chain verified.
+
+STEP 7: Performing exact packet replay
+Replay HTTP status: 409
+Replay response: {"detail":"Replay attack detected: duplicate packet rejected"}
+Replay dispatch gap: 0.088 ms
+Replay request duration: 4.607 ms
+
+========== SECURITY ASSERTIONS ==========
+PASS: Replay dispatched within 150 ms.
+PASS: Duplicate packet rejected.
+PASS: Replay protection is working.
+
+========== FINAL SECURITY TEST SUMMARY ==========
+Transaction creation: PASSED
+Dynamic challenge extraction: PASSED
+HMAC-SHA512 authentication: PASSED
+SHA-256 hash-chain verification: PASSED
+Original PUT update: PASSED
+Exact packet replay: PASSED
+150 ms timing requirement: PASSED
+Replay protection: PASSED
+
+OVERALL RESULT: Q2 SECURITY TEST PASSED
